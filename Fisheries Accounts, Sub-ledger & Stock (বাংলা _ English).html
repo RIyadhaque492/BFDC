@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>হিসাব ও মজুত | Accounts, Sub-ledger &amp; Stock</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&amp;display=swap">
+<style>
+:root{--bg:#eaf1f2;--surf:#fff;--ink:#14282d;--mute:#5b7076;--line:#cfdcdf;--brand:#0e5a6b;--brand-ink:#fff;--in:#17794a;--out:#b4421f;--warn:#fff4d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1a1d;--surf:#13272c;--ink:#e6f0f1;--mute:#93a9ae;--line:#26414a;--brand:#4fb3c7;--brand-ink:#06242b;--in:#4fc58a;--out:#f08a62;--warn:#3a3217;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1a1d;--surf:#13272c;--ink:#e6f0f1;--mute:#93a9ae;--line:#26414a;--brand:#4fb3c7;--brand-ink:#06242b;--in:#4fc58a;--out:#f08a62;--warn:#3a3217;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hind Siliguri","Noto Sans Bengali","Kalpurush",system-ui,sans-serif}
+header{background:var(--brand);color:var(--brand-ink);padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:700}header small{display:block;opacity:.85;font-weight:400}
+.hr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#q{border:none;border-radius:6px;padding:6px 10px;min-width:200px;background:var(--surf);color:var(--ink)}
+button,select,input{font:inherit;color:inherit}
+.lang{background:transparent;border:1.5px solid currentColor;color:inherit;border-radius:6px;padding:4px 12px;cursor:pointer;font-weight:600}
+nav{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;max-width:1040px;margin:0 auto}
+nav button{border:1px solid var(--line);border-bottom:none;background:transparent;padding:8px 16px;border-radius:8px 8px 0 0;cursor:pointer;color:var(--mute);white-space:nowrap}
+nav button[aria-selected=true]{background:var(--surf);color:var(--ink);font-weight:600;box-shadow:inset 0 3px var(--brand)}
+main{max-width:1040px;margin:0 auto;padding:0 12px 40px}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.stat{border-left:4px solid var(--brand);padding:4px 12px;background:var(--bg);border-radius:0 6px 6px 0}
+.stat span{display:block;color:var(--mute);font-size:13px}.stat b{font-size:20px}
+.in{color:var(--in)}.out{color:var(--out)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px;align-items:end}
+fieldset{border:1px dashed var(--line);border-radius:8px;margin:0 0 14px;padding:10px}
+legend{color:var(--mute);font-size:13px;padding:0 6px}
+fieldset form{margin:0}
+label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+input,select{border:1px solid var(--line);background:var(--surf);border-radius:6px;padding:7px 8px;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.btn{background:var(--brand);color:var(--brand-ink);border:none;border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.alt{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.x{background:none;border:none;color:var(--out);cursor:pointer;font-size:16px}
+.bar{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:8px 0;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600;background:var(--bg)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.msg{background:var(--warn);padding:8px 12px;border-radius:6px;margin-bottom:12px}
+.empty{color:var(--mute);padding:16px 0}
+h2{font-size:16px;margin:16px 0 8px}
+.low{color:var(--out);font-weight:600}
+.tag{font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);color:var(--mute);white-space:nowrap}
+</style>
+</head>
+<body>
+<header><h1 id="ttl"></h1><div class="hr"><input id="q" type="search" aria-label="Search"><button class="lang" id="lang"></button></div></header>
+<nav role="tablist" id="nav"></nav>
+<main><div class="panel" id="view"></div></main>
+<script>
+const T={
+ bn:{app:"বাংলাদেশ মৎস্য উন্নয়ন কর্পোরেশন",sub:"হিসাব, উপখতিয়ান ও মজুত (নমুনা)",dash:"ড্যাশবোর্ড",cash:"ক্যাশবুক",ledger:"খতিয়ান",sub2:"উপখতিয়ান",stock:"মজুত",
+ search:"খুঁজুন: বিবরণ, খাত, পক্ষ, পণ্য…",bal:"নগদ জের",rin:"মোট জমা",rout:"মোট খরচ",sv:"মজুত মূল্য",rec:"মোট পাওনা",pay:"মোট দেনা",
+ date:"তারিখ",type:"ধরন",in:"জমা (আয়)",out:"খরচ (ব্যয়)",head:"খাত",desc:"বিবরণ",amt:"টাকা",add:"যোগ করুন",party:"পক্ষ",noparty:"— নেই —",
+ dr:"খরচ",cr:"জমা",run:"জের",tot:"মোট",none:"কোনো তথ্য মেলেনি।",item:"পণ্য",unit:"একক",qty:"পরিমাণ",rate:"দর",val:"মূল্য",
+ recv:"ক্রয়/গ্রহণ",issue:"বিক্রয়/বিতরণ",mv:"লেনদেন",nm:"নাম",newItem:"নতুন পণ্য",err:"মজুত যথেষ্ট নয়",post:"ক্যাশবুকে তুলুন",
+ recent:"সাম্প্রতিক লেনদেন",allh:"খাতওয়ারি সারাংশ",sel:"খাত বাছুন",
+ qry:"কোয়েরি / ফিল্টার",from:"থেকে",to:"পর্যন্ত",all:"সব",min:"সর্বনিম্ন টাকা",max:"সর্বোচ্চ টাকা",apply:"প্রয়োগ",clear:"মুছুন",
+ dl:"CSV ডাউনলোড",dlok:"ফাইল সংরক্ষিত হয়েছে",dlno:"ডাউনলোড হয়নি",rows:"সারি",
+ cust:"গ্রাহক (পাওনা)",supp:"সরবরাহকারী (দেনা)",bill:"বিল",pp:"আদায়/পরিশোধ",newp:"নতুন পক্ষ",kind:"ধরন",billed:"বিল",paid:"আদায়/পরিশোধ",due:"বকেয়া",sp:"পক্ষ বাছুন",stm:"স্টেটমেন্ট",note:"মন্তব্য",ctl:"নিয়ন্ত্রণ খতিয়ান",
+ heads:{sale:"মাছ বিক্রয়",ice:"বরফ বিক্রয়",buy:"মাছ ক্রয়",sal:"বেতন",rent:"ভাড়া",trans:"পরিবহন",oth:"অন্যান্য"}},
+ en:{app:"Bangladesh Fisheries Development Corporation",sub:"Accounts, Sub-ledger & Stock (demo)",dash:"Dashboard",cash:"Cashbook",ledger:"Ledger",sub2:"Sub-ledger",stock:"Inventory",
+ search:"Search description, head, party, item…",bal:"Cash balance",rin:"Total receipts",rout:"Total payments",sv:"Stock value",rec:"Receivable",pay:"Payable",
+ date:"Date",type:"Type",in:"Receipt",out:"Payment",head:"Account head",desc:"Description",amt:"Amount (৳)",add:"Add entry",party:"Party",noparty:"— none —",
+ dr:"Payment",cr:"Receipt",run:"Balance",tot:"Total",none:"No matching records.",item:"Item",unit:"Unit",qty:"Quantity",rate:"Rate",val:"Value",
+ recv:"Receive",issue:"Issue",mv:"Movement",nm:"Name",newItem:"Add item",err:"Not enough stock",post:"Post to cashbook",
+ recent:"Recent entries",allh:"Summary by account head",sel:"Select head",
+ qry:"Query / filter",from:"From",to:"To",all:"All",min:"Min amount",max:"Max amount",apply:"Apply",clear:"Clear",
+ dl:"Download CSV",dlok:"File saved",dlno:"Download not completed",rows:"rows",
+ cust:"Customer (receivable)",supp:"Supplier (payable)",bill:"Bill",pp:"Receipt / payment",newp:"New party",kind:"Kind",billed:"Billed",paid:"Settled",due:"Outstanding",sp:"Select party",stm:"Statement",note:"Note",ctl:"Control accounts",
+ heads:{sale:"Fish sales",ice:"Ice sales",buy:"Fish purchase",sal:"Salaries",rent:"Rent",trans:"Transport",oth:"Other"}}
+};
+const today=()=>new Date().toISOString().slice(0,10);
+let S={lang:"bn",tab:"dash",lh:"sale",msg:"",s:"",qf:{},sp:1,id:100,
+ cash:[{id:1,date:today(),type:"in",head:"sale",party:0,desc:"Opening sales",amt:52000},{id:2,date:today(),type:"out",head:"sal",party:0,desc:"Staff salary",amt:18000},{id:3,date:today(),type:"out",head:"ice",party:2,desc:"Ice block purchase",amt:9000}],
+ items:[{id:1,name:"রুই / Rohu",unit:"kg",qty:120,rate:280},{id:2,name:"ইলিশ / Hilsa",unit:"kg",qty:45,rate:1400},{id:3,name:"বরফ / Ice",unit:"block",qty:60,rate:90}],
+ parties:[{id:1,name:"Dhaka Fish Traders",kind:"cust"},{id:2,name:"Chattogram Ice Works",kind:"supp"},{id:3,name:"Cox's Bazar Fishers Co-op",kind:"supp"}],
+ pl:[{id:1,pid:1,date:today(),kind:"bill",amt:120000,note:"Hilsa 85kg"},{id:2,pid:1,date:today(),kind:"pay",amt:70000,note:"Bkash"},{id:3,pid:2,date:today(),kind:"bill",amt:21000,note:"Ice 230 blocks"},{id:4,pid:2,date:today(),kind:"pay",amt:9000,note:"Cash"},{id:5,pid:3,date:today(),kind:"bill",amt:64000,note:"Rohu supply"}]};
+try{const r=localStorage.getItem("fdc-v2");if(r){const p=JSON.parse(r);if(p&&p.cash&&p.parties)Object.assign(S,p,{msg:""})}}catch(e){}
+const save=()=>{try{localStorage.setItem("fdc-v2",JSON.stringify(S))}catch(e){}};
+const t=k=>T[S.lang][k],H=k=>T[S.lang].heads[k];
+const num=n=>Number(n||0).toLocaleString(S.lang==="bn"?"bn-BD":"en-US",{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const pn=id=>{const p=S.parties.find(x=>x.id===+id);return p?p.name:""};
+const sum=(a,f)=>a.reduce((x,e)=>x+f(e),0);
+const tot=ty=>sum(S.cash.filter(e=>e.type===ty),e=>e.amt);
+const headOpts=(sel,all)=>(all?`<option value="">${t("all")}</option>`:"")+Object.keys(T.en.heads).map(k=>`<option value="${k}" ${k===sel?"selected":""}>${H(k)}</option>`).join("");
+const partyOpts=(sel,none)=>(none?`<option value="0">${t("noparty")}</option>`:"")+S.parties.map(p=>`<option value="${p.id}" ${p.id===+sel?"selected":""}>${esc(p.name)}</option>`).join("");
+const hit=(...f)=>{const q=S.s.trim().toLowerCase();return !q||f.join(" ").toLowerCase().includes(q)};
+function fcash(){const q=S.qf;return S.cash.filter(e=>(!q.from||e.date>=q.from)&&(!q.to||e.date<=q.to)&&(!q.type||e.type===q.type)&&(!q.head||e.head===q.head)&&(!q.party||e.party===+q.party)&&(!q.min||e.amt>=+q.min)&&(!q.max||e.amt<=+q.max)&&hit(e.desc,H(e.head),pn(e.party),e.head))}
+function stmt(pid){const p=S.parties.find(x=>x.id===+pid);let run=0;return S.pl.filter(e=>e.pid===+pid).sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id).map(e=>{run+=e.kind==="bill"?e.amt:-e.amt;return{...e,run}})}
+const pbal=pid=>sum(S.pl.filter(e=>e.pid===pid),e=>e.kind==="bill"?e.amt:-e.amt);
+const stockVal=()=>sum(S.items,i=>i.qty*i.rate);
+const dlBtn=k=>DL?`<button class="btn alt" data-dl="${k}">⬇ ${t("dl")}</button>`:"";
+
+function render(){
+ document.documentElement.lang=S.lang;
+ $("ttl").innerHTML=`${t("app")}<small>${t("sub")}</small>`;
+ $("lang").textContent=S.lang==="bn"?"English":"বাংলা";
+ $("q").placeholder=t("search");
+ $("nav").innerHTML=["dash","cash","ledger","sub2","stock"].map(k=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${t(k)}</button>`).join("");
+ $("view").innerHTML=(S.msg?`<div class="msg">${esc(S.msg)}</div>`:"")+({dash,cash,ledger,sub2:subl,stock}[S.tab])();
+ S.msg="";
+}
+function dash(){
+ const rin=tot("in"),rout=tot("out"),rec=sum(S.parties.filter(p=>p.kind==="cust"),p=>pbal(p.id)),pay=sum(S.parties.filter(p=>p.kind==="supp"),p=>pbal(p.id));
+ const rows=[...S.cash].sort((a,b)=>b.id-a.id).slice(0,6).map(e=>`<tr><td>${e.date}</td><td>${H(e.head)}</td><td>${esc(e.desc)}</td><td class="n ${e.type}">${e.type==="in"?"+":"−"}${num(e.amt)}</td></tr>`).join("");
+ return `<div class="stats"><div class="stat"><span>${t("bal")}</span><b>৳ ${num(rin-rout)}</b></div><div class="stat"><span>${t("rin")}</span><b class="in">৳ ${num(rin)}</b></div><div class="stat"><span>${t("rout")}</span><b class="out">৳ ${num(rout)}</b></div><div class="stat"><span>${t("rec")}</span><b>৳ ${num(rec)}</b></div><div class="stat"><span>${t("pay")}</span><b>৳ ${num(pay)}</b></div><div class="stat"><span>${t("sv")}</span><b>৳ ${num(stockVal())}</b></div></div><h2>${t("recent")}</h2><div class="scroll"><table><tbody>${rows}</tbody></table></div>`;
+}
+function cash(){
+ const q=S.qf,list=fcash().sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);let run=0;
+ const rows=list.map(e=>{run+=e.type==="in"?e.amt:-e.amt;return `<tr><td>${e.date}</td><td>${H(e.head)}</td><td>${e.party?`<span class="tag">${esc(pn(e.party))}</span>`:""}</td><td>${esc(e.desc)}</td><td class="n in">${e.type==="in"?num(e.amt):""}</td><td class="n out">${e.type==="out"?num(e.amt):""}</td><td class="n">${num(run)}</td><td><button class="x" data-del="${e.id}" aria-label="Delete">✕</button></td></tr>`}).join("");
+ const a=sum(list.filter(e=>e.type==="in"),e=>e.amt),b=sum(list.filter(e=>e.type==="out"),e=>e.amt);
+ return `<fieldset><legend>${t("qry")}</legend><form id="fq"><label>${t("from")}<input type="date" name="from" value="${q.from||""}"></label><label>${t("to")}<input type="date" name="to" value="${q.to||""}"></label>
+ <label>${t("type")}<select name="type"><option value="">${t("all")}</option><option value="in" ${q.type==="in"?"selected":""}>${t("in")}</option><option value="out" ${q.type==="out"?"selected":""}>${t("out")}</option></select></label>
+ <label>${t("head")}<select name="head">${headOpts(q.head,1)}</select></label>
+ <label>${t("party")}<select name="party"><option value="">${t("all")}</option>${partyOpts(q.party)}</select></label>
+ <label>${t("min")}<input type="number" name="min" value="${q.min||""}"></label><label>${t("max")}<input type="number" name="max" value="${q.max||""}"></label>
+ <button class="btn">${t("apply")}</button><button type="button" class="btn alt" data-clear="1">${t("clear")}</button></form></fieldset>
+ <form id="fcash"><label>${t("date")}<input type="date" name="date" value="${today()}" required></label>
+ <label>${t("type")}<select name="type"><option value="in">${t("in")}</option><option value="out">${t("out")}</option></select></label>
+ <label>${t("head")}<select name="head">${headOpts()}</select></label>
+ <label>${t("party")}<select name="party">${partyOpts(0,1)}</select></label>
+ <label>${t("desc")}<input name="desc" required></label><label>${t("amt")}<input name="amt" type="number" min="0.01" step="0.01" required></label>
+ <button class="btn">${t("add")}</button></form>
+ <div class="bar"><span>${num(list.length)} ${t("rows")}</span>${dlBtn("cash")}</div>
+ <div class="scroll">${rows?`<table><thead><tr><th>${t("date")}</th><th>${t("head")}</th><th>${t("party")}</th><th>${t("desc")}</th><th class="n">${t("cr")}</th><th class="n">${t("dr")}</th><th class="n">${t("run")}</th><th></th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="4">${t("tot")}</td><td class="n in">${num(a)}</td><td class="n out">${num(b)}</td><td class="n">${num(a-b)}</td><td></td></tr></tfoot></table>`:`<p class="empty">${t("none")}</p>`}</div>`;
+}
+function ledger(){
+ let run=0;const es=S.cash.filter(e=>e.head===S.lh&&hit(e.desc,pn(e.party))).sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+ const rows=es.map(e=>{run+=e.type==="in"?e.amt:-e.amt;return `<tr><td>${e.date}</td><td>${esc(e.desc)}</td><td class="n out">${e.type==="out"?num(e.amt):""}</td><td class="n in">${e.type==="in"?num(e.amt):""}</td><td class="n">${num(run)}</td></tr>`}).join("");
+ const sm=Object.keys(T.en.heads).map(k=>{const a=sum(S.cash.filter(e=>e.head===k&&e.type==="in"),e=>e.amt),b=sum(S.cash.filter(e=>e.head===k&&e.type==="out"),e=>e.amt);return `<tr><td>${H(k)}</td><td class="n out">${num(b)}</td><td class="n in">${num(a)}</td><td class="n">${num(a-b)}</td></tr>`}).join("");
+ return `<form><label>${t("sel")}<select id="lh">${headOpts(S.lh)}</select></label></form><div class="bar"><span>${num(es.length)} ${t("rows")}</span>${dlBtn("ledger")}</div>
+ <div class="scroll">${rows?`<table><thead><tr><th>${t("date")}</th><th>${t("desc")}</th><th class="n">${t("dr")}</th><th class="n">${t("cr")}</th><th class="n">${t("run")}</th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="empty">${t("none")}</p>`}</div>
+ <h2>${t("allh")}</h2><div class="scroll"><table><thead><tr><th>${t("head")}</th><th class="n">${t("dr")}</th><th class="n">${t("cr")}</th><th class="n">${t("run")}</th></tr></thead><tbody>${sm}</tbody></table></div>`;
+}
+function subl(){
+ const st=stmt(S.sp).filter(e=>hit(e.note,e.kind)),p=S.parties.find(x=>x.id===+S.sp);
+ const rows=st.map(e=>`<tr><td>${e.date}</td><td>${esc(e.note)}</td><td class="n out">${e.kind==="bill"?num(e.amt):""}</td><td class="n in">${e.kind==="pay"?num(e.amt):""}</td><td class="n">${num(e.run)}</td></tr>`).join("");
+ const all=S.parties.filter(x=>hit(x.name)).map(x=>{const b=sum(S.pl.filter(e=>e.pid===x.id&&e.kind==="bill"),e=>e.amt),c=sum(S.pl.filter(e=>e.pid===x.id&&e.kind==="pay"),e=>e.amt);return `<tr><td>${esc(x.name)}</td><td><span class="tag">${t(x.kind)}</span></td><td class="n">${num(b)}</td><td class="n">${num(c)}</td><td class="n"><b>${num(b-c)}</b></td></tr>`}).join("");
+ return `<fieldset><legend>${t("newp")}</legend><form id="fparty"><label>${t("nm")}<input name="name" required></label><label>${t("kind")}<select name="kind"><option value="cust">${t("cust")}</option><option value="supp">${t("supp")}</option></select></label><button class="btn">${t("newp")}</button></form></fieldset>
+ <form id="fpl"><label>${t("sp")}<select id="sp" name="pid">${partyOpts(S.sp)}</select></label><label>${t("date")}<input type="date" name="date" value="${today()}" required></label>
+ <label>${t("type")}<select name="kind"><option value="bill">${t("bill")}</option><option value="pay">${t("pp")}</option></select></label><label>${t("amt")}<input name="amt" type="number" min="0.01" step="0.01" required></label>
+ <label>${t("note")}<input name="note"></label><label style="grid-auto-flow:column;align-items:center;justify-content:start;gap:6px"><input type="checkbox" name="post" checked style="width:auto">${t("post")}</label><button class="btn">${t("add")}</button></form>
+ <h2>${t("stm")}${p?": "+esc(p.name):""}</h2><div class="bar"><span>${num(st.length)} ${t("rows")}</span>${dlBtn("party")}</div>
+ <div class="scroll">${rows?`<table><thead><tr><th>${t("date")}</th><th>${t("note")}</th><th class="n">${t("billed")}</th><th class="n">${t("paid")}</th><th class="n">${t("due")}</th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="empty">${t("none")}</p>`}</div>
+ <h2>${t("ctl")}</h2><div class="bar"><span></span>${dlBtn("parties")}</div><div class="scroll"><table><thead><tr><th>${t("party")}</th><th>${t("kind")}</th><th class="n">${t("billed")}</th><th class="n">${t("paid")}</th><th class="n">${t("due")}</th></tr></thead><tbody>${all}</tbody></table></div>`;
+}
+function stock(){
+ const io=S.items.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("");
+ const rows=S.items.filter(i=>hit(i.name)).map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.unit)}</td><td class="n ${i.qty<20?"low":""}">${num(i.qty)}${i.qty<20?" ⚠":""}</td><td class="n">${num(i.rate)}</td><td class="n">${num(i.qty*i.rate)}</td></tr>`).join("");
+ return `<h2>${t("mv")}</h2><form id="fmove"><label>${t("item")}<select name="item">${io}</select></label><label>${t("type")}<select name="mt"><option value="in">${t("recv")}</option><option value="out">${t("issue")}</option></select></label>
+ <label>${t("qty")}<input name="qty" type="number" min="0.01" step="0.01" required></label><label>${t("rate")}<input name="rate" type="number" min="0" step="0.01"></label>
+ <label style="grid-auto-flow:column;align-items:center;justify-content:start;gap:6px"><input type="checkbox" name="post" checked style="width:auto">${t("post")}</label><button class="btn">${t("add")}</button></form>
+ <div class="bar"><span></span>${dlBtn("stock")}</div><div class="scroll">${rows?`<table><thead><tr><th>${t("item")}</th><th>${t("unit")}</th><th class="n">${t("qty")}</th><th class="n">${t("rate")}</th><th class="n">${t("val")}</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="4">${t("tot")}</td><td class="n">${num(stockVal())}</td></tr></tfoot></table>`:`<p class="empty">${t("none")}</p>`}</div>
+ <h2>${t("newItem")}</h2><form id="fitem"><label>${t("nm")}<input name="name" required></label><label>${t("unit")}<input name="unit" value="kg" required></label><label>${t("rate")}<input name="rate" type="number" min="0" step="0.01" required></label><button class="btn">${t("newItem")}</button></form>`;
+}
+const csv=rows=>"\uFEFF"+rows.map(r=>r.map(c=>{c=String(c??"");return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")).join("\r\n");
+function build(k){
+ if(k==="cash")return["cashbook.csv",csv([["Date","Type","Head","Party","Description","Amount"],...fcash().map(e=>[e.date,e.type==="in"?"Receipt":"Payment",T.en.heads[e.head],pn(e.party),e.desc,e.amt])])];
+ if(k==="ledger")return["ledger-"+S.lh+".csv",csv([["Date","Description","Payment","Receipt"],...S.cash.filter(e=>e.head===S.lh).map(e=>[e.date,e.desc,e.type==="out"?e.amt:"",e.type==="in"?e.amt:""])])];
+ if(k==="party")return["subledger-"+pn(S.sp).replace(/\W+/g,"_")+".csv",csv([["Date","Note","Billed","Settled","Outstanding"],...stmt(S.sp).map(e=>[e.date,e.note,e.kind==="bill"?e.amt:"",e.kind==="pay"?e.amt:"",e.run])])];
+ if(k==="parties")return["control-accounts.csv",csv([["Party","Kind","Billed","Settled","Outstanding"],...S.parties.map(p=>{const b=sum(S.pl.filter(e=>e.pid===p.id&&e.kind==="bill"),e=>e.amt),c=sum(S.pl.filter(e=>e.pid===p.id&&e.kind==="pay"),e=>e.amt);return[p.name,p.kind==="cust"?"Customer":"Supplier",b,c,b-c]})])];
+ return["inventory.csv",csv([["Item","Unit","Quantity","Rate","Value"],...S.items.map(i=>[i.name,i.unit,i.qty,i.rate,i.qty*i.rate])])];
+}
+let DL=null;
+document.addEventListener("click",async e=>{
+ const tb=e.target.closest("[data-tab]");if(tb){S.tab=tb.dataset.tab;render();return}
+ const d=e.target.closest("[data-del]");if(d){S.cash=S.cash.filter(x=>x.id!==+d.dataset.del);save();render();return}
+ if(e.target.closest("[data-clear]")){S.qf={};render();return}
+ if(e.target.id==="lang"){S.lang=S.lang==="bn"?"en":"bn";save();render();return}
+ const b=e.target.closest("[data-dl]");
+ if(b&&DL){const[f,data]=build(b.dataset.dl);try{await DL.save({filename:f,data});S.msg=t("dlok")+": "+f}catch(x){S.msg=t("dlno")}render()}
+});
+document.addEventListener("change",e=>{if(e.target.id==="lh"){S.lh=e.target.value;render()}if(e.target.id==="sp"&&e.target.form.id==="fpl"){S.sp=+e.target.value;render()}});
+$("q").addEventListener("input",e=>{S.s=e.target.value;const p=e.target.selectionStart;render()});
+document.addEventListener("submit",e=>{
+ e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),id=e.target.id;
+ if(id==="fq"){S.qf=f;render();return}
+ if(id==="fcash")S.cash.push({id:++S.id,date:f.date,type:f.type,head:f.head,party:+f.party,desc:f.desc,amt:+f.amt});
+ else if(id==="fitem")S.items.push({id:++S.id,name:f.name,unit:f.unit,qty:0,rate:+f.rate});
+ else if(id==="fparty"){const p={id:++S.id,name:f.name,kind:f.kind};S.parties.push(p);S.sp=p.id}
+ else if(id==="fpl"){S.sp=+f.pid;const a=+f.amt,p=S.parties.find(x=>x.id===+f.pid);
+  S.pl.push({id:++S.id,pid:+f.pid,date:f.date,kind:f.kind,amt:a,note:f.note});
+  if(f.kind==="pay"&&f.post)S.cash.push({id:++S.id,date:f.date,type:p.kind==="cust"?"in":"out",head:p.kind==="cust"?"sale":"buy",party:p.id,desc:f.note||t("pp"),amt:a})}
+ else if(id==="fmove"){const it=S.items.find(i=>i.id===+f.item),q=+f.qty,r=f.rate?+f.rate:it.rate;
+  if(f.mt==="out"&&q>it.qty){S.msg=t("err")+` (${num(it.qty)} ${it.unit})`;render();return}
+  if(f.mt==="in"){it.rate=r;it.qty+=q}else it.qty-=q;
+  if(f.post)S.cash.push({id:++S.id,date:today(),type:f.mt==="in"?"out":"in",head:f.mt==="in"?"buy":"sale",party:0,desc:`${it.name} × ${q}`,amt:q*r})}
+ save();render();
+});
+render();
+(async()=>{try{if(window.claude&&claude.use){DL=await claude.use("downloads");if(DL)render()}}catch(e){DL=null}})();
+</script>
+</body>
+</html>
