@@ -49,15 +49,41 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 h2{font-size:16px;margin:16px 0 8px}
 .low{color:var(--out);font-weight:600}
 .tag{font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);color:var(--mute);white-space:nowrap}
+.site{max-width:1040px;margin:0 auto;padding:16px 12px 28px;display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+.site b{color:var(--ink)}
+.doc{border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:12px;background:var(--surf)}
+.lhd{display:flex;gap:14px;align-items:center;border-bottom:3px double var(--brand);padding-bottom:10px;margin-bottom:12px;color:var(--brand)}
+.lhd svg{flex:none}.lhd div{color:var(--ink);font-size:13px}.lhd b{font-size:17px;color:var(--brand)}
+.doc h3{text-align:center;margin:8px 0;letter-spacing:.06em;font-size:17px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:8px 0}
+.doc table{min-width:0}
+.tt{margin-left:auto;max-width:300px;margin-top:10px}.tt div{display:flex;justify-content:space-between;padding:3px 0}.tt .g{font-weight:700;border-top:2px solid var(--ink);margin-top:4px}
+.sig{display:flex;justify-content:space-between;gap:12px;margin-top:44px;font-size:13px;text-align:center}.sig span{flex:1;border-top:1px solid var(--ink);padding-top:4px}
+.fn{color:var(--mute);font-size:12px;text-align:center;margin:16px 0 0}
+header{position:relative}
+.lang{position:relative;line-height:1.3}
+.sw{display:inline-flex;gap:2px;padding:2px}.sw b{padding:1px 9px;border-radius:4px;opacity:.75;font-weight:600}.sw b.on{background:var(--brand-ink);color:var(--brand);opacity:1}
+.bd{font-style:normal;background:var(--out);color:#fff;border-radius:10px;padding:0 6px;font-size:11px;margin-left:4px}
+.np{position:absolute;right:12px;top:100%;z-index:50;width:min(340px,calc(100vw - 24px));background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.25);margin-top:4px}
+.ni{padding:7px 0;border-top:1px solid var(--line);font-size:14px}.np b{display:block;padding-bottom:4px}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;z-index:100;width:min(420px,calc(100vw - 24px));pointer-events:none}
+.toast{background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:tin .2s}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+@media (max-width:640px){header{padding:10px 12px}.hr{width:100%}#q{flex:1;min-width:0}nav{padding:8px 6px 0}nav button{padding:8px 12px}main{padding:0 6px 24px}.panel{padding:12px;border-radius:0 0 8px 8px}.stats{grid-template-columns:1fr 1fr;gap:8px}.stat b{font-size:17px}form{grid-template-columns:1fr 1fr}th,td{padding:6px 5px}table{min-width:480px}.doc{padding:12px}.doc table{min-width:0}.meta{grid-template-columns:1fr}.lhd{flex-direction:column;text-align:center}.site{flex-direction:column}}
+@media (max-width:420px){form{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+@media print{header,nav,.noprint,.site button,#q{display:none!important}body{background:#fff;color:#000}.panel,.doc{border:none;padding:0}.site{border-top:1px solid #999}}
 </style>
 </head>
 <body>
-<header><h1 id="ttl"></h1><div class="hr"><input id="q" type="search" aria-label="Search"><button class="lang" id="lang"></button></div></header>
+<header><h1 id="ttl"></h1><div class="hr"><input id="q" type="search" aria-label="Search"><button class="lang" id="bell" aria-label="Notifications"></button><button class="lang" id="th" aria-label="Theme"></button><button class="lang sw" id="lang" role="switch" aria-label="Language"></button></div><div class="np" id="np" hidden></div></header>
 <nav role="tablist" id="nav"></nav>
 <main><div class="panel" id="view"></div></main>
+<footer class="site" id="ft"></footer>
+<div id="toasts" aria-live="polite"></div>
 <script>
 const T={
- bn:{app:"বাংলাদেশ মৎস্য উন্নয়ন কর্পোরেশন",sub:"হিসাব, উপখতিয়ান ও মজুত (নমুনা)",dash:"ড্যাশবোর্ড",cash:"ক্যাশবুক",ledger:"খতিয়ান",sub2:"উপখতিয়ান",stock:"মজুত",
+ bn:{app:"বাংলাদেশ মৎস্য উন্নয়ন কর্পোরেশন",sub:"হিসাব, উপখতিয়ান ও মজুত (নমুনা)",dash:"ড্যাশবোর্ড",rep:"রিপোর্ট",inv:"চালান",cash:"ক্যাশবুক",ledger:"খতিয়ান",sub2:"উপখতিয়ান",stock:"মজুত",
  search:"খুঁজুন: বিবরণ, খাত, পক্ষ, পণ্য…",bal:"নগদ জের",rin:"মোট জমা",rout:"মোট খরচ",sv:"মজুত মূল্য",rec:"মোট পাওনা",pay:"মোট দেনা",
  date:"তারিখ",type:"ধরন",in:"জমা (আয়)",out:"খরচ (ব্যয়)",head:"খাত",desc:"বিবরণ",amt:"টাকা",add:"যোগ করুন",party:"পক্ষ",noparty:"— নেই —",
  dr:"খরচ",cr:"জমা",run:"জের",tot:"মোট",none:"কোনো তথ্য মেলেনি।",item:"পণ্য",unit:"একক",qty:"পরিমাণ",rate:"দর",val:"মূল্য",
@@ -67,7 +93,7 @@ const T={
  dl:"CSV ডাউনলোড",dlok:"ফাইল সংরক্ষিত হয়েছে",dlno:"ডাউনলোড হয়নি",rows:"সারি",
  cust:"গ্রাহক (পাওনা)",supp:"সরবরাহকারী (দেনা)",bill:"বিল",pp:"আদায়/পরিশোধ",newp:"নতুন পক্ষ",kind:"ধরন",billed:"বিল",paid:"আদায়/পরিশোধ",due:"বকেয়া",sp:"পক্ষ বাছুন",stm:"স্টেটমেন্ট",note:"মন্তব্য",ctl:"নিয়ন্ত্রণ খতিয়ান",
  heads:{sale:"মাছ বিক্রয়",ice:"বরফ বিক্রয়",buy:"মাছ ক্রয়",sal:"বেতন",rent:"ভাড়া",trans:"পরিবহন",oth:"অন্যান্য"}},
- en:{app:"Bangladesh Fisheries Development Corporation",sub:"Accounts, Sub-ledger & Stock (demo)",dash:"Dashboard",cash:"Cashbook",ledger:"Ledger",sub2:"Sub-ledger",stock:"Inventory",
+ en:{app:"Bangladesh Fisheries Development Corporation",sub:"Accounts, Sub-ledger & Stock (demo)",dash:"Dashboard",rep:"Reports",inv:"Invoice",cash:"Cashbook",ledger:"Ledger",sub2:"Sub-ledger",stock:"Inventory",
  search:"Search description, head, party, item…",bal:"Cash balance",rin:"Total receipts",rout:"Total payments",sv:"Stock value",rec:"Receivable",pay:"Payable",
  date:"Date",type:"Type",in:"Receipt",out:"Payment",head:"Account head",desc:"Description",amt:"Amount (৳)",add:"Add entry",party:"Party",noparty:"— none —",
  dr:"Payment",cr:"Receipt",run:"Balance",tot:"Total",none:"No matching records.",item:"Item",unit:"Unit",qty:"Quantity",rate:"Rate",val:"Value",
@@ -79,7 +105,9 @@ const T={
  heads:{sale:"Fish sales",ice:"Ice sales",buy:"Fish purchase",sal:"Salaries",rent:"Rent",trans:"Transport",oth:"Other"}}
 };
 const today=()=>new Date().toISOString().slice(0,10);
-let S={lang:"bn",tab:"dash",lh:"sale",msg:"",s:"",qf:{},sp:1,id:100,
+const LX={bn:{per:"রিপোর্টের সময়কাল",orgt:"লেটারহেড তথ্য",on:"প্রতিষ্ঠানের নাম",ad:"ঠিকানা",ph:"ফোন",em:"ইমেইল",bn:"বিআইএন / ভ্যাট নং",sv:"সংরক্ষণ",net:"নিট",ie:"আয়-ব্যয় বিবরণী",ob:"পক্ষওয়ারি বকেয়া",stk:"মজুত মূল্যায়ন",invt:"চালান",no:"চালান নং",bt:"প্রাপক",vat:"ভ্যাট %",ds:"ছাড় (৳)",al:"লাইন যোগ",is:"চালান ইস্যু করুন",su:"উপমোট",va:"ভ্যাট",gr:"সর্বমোট",pb:"প্রস্তুতকারী",au:"অনুমোদনকারী",rc:"গ্রহণকারী",li:"ইস্যুকৃত চালান",vw:"দেখুন",dli:"চালান ডাউনলোড (HTML)",hp:"PDF/প্রিন্ট: পেজের Export → PDF ব্যবহার করুন।",foot:"কম্পিউটারে প্রস্তুতকৃত | নমুনা সংস্করণ",addr0:"প্রধান কার্যালয়, ঢাকা (ঠিকানা সম্পাদনা করুন)",nol:"কোনো লাইন যোগ করা হয়নি।",stkerr:"মজুত যথেষ্ট নয়: ",nw:"নতুন চালান",per2:"সময়কাল"},en:{per:"Report period",orgt:"Letterhead details",on:"Organisation name",ad:"Address",ph:"Phone",em:"Email",bn:"BIN / VAT no.",sv:"Save",net:"Net",ie:"Income & Expenditure Statement",ob:"Party-wise outstanding",stk:"Stock valuation",invt:"INVOICE",no:"Invoice no.",bt:"Bill to",vat:"VAT %",ds:"Discount (৳)",al:"Add line",is:"Issue invoice",su:"Subtotal",va:"VAT",gr:"Grand total",pb:"Prepared by",au:"Authorised signature",rc:"Received by",li:"Issued invoices",vw:"View",dli:"Download invoice (HTML)",hp:"PDF / print: use the page's Export → PDF.",foot:"Computer-generated | Demo version",addr0:"Head Office, Dhaka (edit address)",nol:"No lines added yet.",stkerr:"Not enough stock: ",nw:"New invoice",per2:"Period"}};
+const x=k=>LX[S.lang][k];
+let S={lang:"bn",tab:"dash",lh:"sale",msg:"",s:"",qf:{},sp:1,id:100,rf:{},theme:"",invs:[],draft:[],vi:0,vat:0,org:{name:"",addr:"",phone:"",email:"",bin:""},
  cash:[{id:1,date:today(),type:"in",head:"sale",party:0,desc:"Opening sales",amt:52000},{id:2,date:today(),type:"out",head:"sal",party:0,desc:"Staff salary",amt:18000},{id:3,date:today(),type:"out",head:"ice",party:2,desc:"Ice block purchase",amt:9000}],
  items:[{id:1,name:"রুই / Rohu",unit:"kg",qty:120,rate:280},{id:2,name:"ইলিশ / Hilsa",unit:"kg",qty:45,rate:1400},{id:3,name:"বরফ / Ice",unit:"block",qty:60,rate:90}],
  parties:[{id:1,name:"Dhaka Fish Traders",kind:"cust"},{id:2,name:"Chattogram Ice Works",kind:"supp"},{id:3,name:"Cox's Bazar Fishers Co-op",kind:"supp"}],
@@ -105,10 +133,17 @@ const dlBtn=k=>DL?`<button class="btn alt" data-dl="${k}">⬇ ${t("dl")}</button
 function render(){
  document.documentElement.lang=S.lang;
  $("ttl").innerHTML=`${t("app")}<small>${t("sub")}</small>`;
- $("lang").textContent=S.lang==="bn"?"English":"বাংলা";
+ 
  $("q").placeholder=t("search");
- $("nav").innerHTML=["dash","cash","ledger","sub2","stock"].map(k=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${t(k)}</button>`).join("");
- $("view").innerHTML=(S.msg?`<div class="msg">${esc(S.msg)}</div>`:"")+({dash,cash,ledger,sub2:subl,stock}[S.tab])();
+ if(S.theme)document.documentElement.dataset.theme=S.theme;else document.documentElement.removeAttribute("data-theme");
+ $("th").textContent=isDark()?"☀":"🌙";
+ $("lang").innerHTML=`<b class="${S.lang==="bn"?"on":""}">বাংলা</b><b class="${S.lang==="en"?"on":""}">EN</b>`;$("lang").setAttribute("aria-checked",String(S.lang==="en"));
+ const al=alerts();$("bell").innerHTML=`🔔${al.length?`<i class="bd">${num(al.length)}</i>`:""}`;
+ $("np").hidden=!NP;$("np").innerHTML=`<b>${nx("title")}</b>`+(al.length?al.map(a=>`<div class="ni">${a[0]} ${esc(a[1])}</div>`).join(""):`<div class="ni">${nx("none")}</div>`);
+ if(S.msg)toast(S.msg);
+ $("ft").innerHTML=`<div><b>${esc(S.org.name||t("app"))}</b><br>${esc(S.org.addr||x("addr0"))}</div><div>${x("foot")}</div><div>© ${new Date().getFullYear()}</div>`;
+ $("nav").innerHTML=["dash","cash","ledger","sub2","stock","rep","inv"].map(k=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${t(k)}</button>`).join("");
+ $("view").innerHTML=""+({dash,cash,ledger,sub2:subl,stock,rep:reports,inv:invoice}[S.tab])();
  S.msg="";
 }
 function dash(){
@@ -166,18 +201,65 @@ function stock(){
 }
 const csv=rows=>"\uFEFF"+rows.map(r=>r.map(c=>{c=String(c??"");return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")).join("\r\n");
 function build(k){
+ if(k==="rep")return repCsv();
  if(k==="cash")return["cashbook.csv",csv([["Date","Type","Head","Party","Description","Amount"],...fcash().map(e=>[e.date,e.type==="in"?"Receipt":"Payment",T.en.heads[e.head],pn(e.party),e.desc,e.amt])])];
  if(k==="ledger")return["ledger-"+S.lh+".csv",csv([["Date","Description","Payment","Receipt"],...S.cash.filter(e=>e.head===S.lh).map(e=>[e.date,e.desc,e.type==="out"?e.amt:"",e.type==="in"?e.amt:""])])];
  if(k==="party")return["subledger-"+pn(S.sp).replace(/\W+/g,"_")+".csv",csv([["Date","Note","Billed","Settled","Outstanding"],...stmt(S.sp).map(e=>[e.date,e.note,e.kind==="bill"?e.amt:"",e.kind==="pay"?e.amt:"",e.run])])];
  if(k==="parties")return["control-accounts.csv",csv([["Party","Kind","Billed","Settled","Outstanding"],...S.parties.map(p=>{const b=sum(S.pl.filter(e=>e.pid===p.id&&e.kind==="bill"),e=>e.amt),c=sum(S.pl.filter(e=>e.pid===p.id&&e.kind==="pay"),e=>e.amt);return[p.name,p.kind==="cust"?"Customer":"Supplier",b,c,b-c]})])];
  return["inventory.csv",csv([["Item","Unit","Quantity","Rate","Value"],...S.items.map(i=>[i.name,i.unit,i.qty,i.rate,i.qty*i.rate])])];
 }
+const lhd=()=>{const o=S.org;return `<div class="lhd"><svg viewBox="0 0 48 32" width="56" height="38" aria-hidden="true"><ellipse cx="20" cy="16" rx="16" ry="10" fill="currentColor"/><path d="M34 16l12-9v18z" fill="currentColor"/><circle cx="12" cy="13" r="2" fill="#fff"/></svg><div><b>${esc(o.name||t("app"))}</b><div>${esc(o.addr||x("addr0"))}</div><div>${[o.phone,o.email,o.bin&&("BIN: "+o.bin)].filter(Boolean).map(esc).join(" | ")}</div></div></div>`};
+function repData(){const r=S.rf,cs=S.cash.filter(e=>(!r.from||e.date>=r.from)&&(!r.to||e.date<=r.to));const rows=Object.keys(T.en.heads).map(k=>[k,sum(cs.filter(e=>e.head===k&&e.type==="in"),e=>e.amt),sum(cs.filter(e=>e.head===k&&e.type==="out"),e=>e.amt)]).filter(a=>a[1]||a[2]);const pr=S.parties.map(p=>({p,b:sum(S.pl.filter(e=>e.pid===p.id&&e.kind==="bill"),e=>e.amt),c:sum(S.pl.filter(e=>e.pid===p.id&&e.kind==="pay"),e=>e.amt)}));return{rows,A:sum(rows,a=>a[1]),B:sum(rows,a=>a[2]),pr}}
+function repCsv(){const d=repData();return["report.csv",csv([["Income & Expenditure",(S.rf.from||"")+" to "+(S.rf.to||"")],["Head","Receipts","Payments","Net"],...d.rows.map(a=>[T.en.heads[a[0]],a[1],a[2],a[1]-a[2]]),["Total",d.A,d.B,d.A-d.B],[],["Party","Kind","Billed","Settled","Outstanding"],...d.pr.map(y=>[y.p.name,y.p.kind==="cust"?"Customer":"Supplier",y.b,y.c,y.b-y.c]),[],["Item","Unit","Qty","Rate","Value"],...S.items.map(i=>[i.name,i.unit,i.qty,i.rate,i.qty*i.rate])])]}
+function reports(){
+ const d=repData(),r=S.rf,o=S.org;
+ const hr=d.rows.map(a=>`<tr><td>${H(a[0])}</td><td class="n in">${num(a[1])}</td><td class="n out">${num(a[2])}</td><td class="n">${num(a[1]-a[2])}</td></tr>`).join("");
+ const pr=d.pr.map(y=>`<tr><td>${esc(y.p.name)}</td><td>${t(y.p.kind)}</td><td class="n">${num(y.b)}</td><td class="n">${num(y.c)}</td><td class="n"><b>${num(y.b-y.c)}</b></td></tr>`).join("");
+ const sk=S.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.unit)}</td><td class="n">${num(i.qty)}</td><td class="n">${num(i.rate)}</td><td class="n">${num(i.qty*i.rate)}</td></tr>`).join("");
+ return `<fieldset class="noprint"><legend>${x("per")}</legend><form id="frf"><label>${t("from")}<input type="date" name="from" value="${r.from||""}"></label><label>${t("to")}<input type="date" name="to" value="${r.to||""}"></label><button class="btn">${t("apply")}</button></form></fieldset>
+ <fieldset class="noprint"><legend>${x("orgt")}</legend><form id="forg"><label>${x("on")}<input name="name" value="${esc(o.name)}"></label><label>${x("ad")}<input name="addr" value="${esc(o.addr)}"></label><label>${x("ph")}<input name="phone" value="${esc(o.phone)}"></label><label>${x("em")}<input name="email" value="${esc(o.email)}"></label><label>${x("bn")}<input name="bin" value="${esc(o.bin)}"></label><button class="btn">${x("sv")}</button></form></fieldset>
+ <div class="bar noprint"><span>${x("hp")}</span>${dlBtn("rep")}</div>
+ <div class="doc">${lhd()}<h3>${x("ie")}</h3><p class="fn">${x("per2")}: ${r.from||"…"} → ${r.to||"…"}</p>
+ <div class="scroll"><table><thead><tr><th>${t("head")}</th><th class="n">${t("cr")}</th><th class="n">${t("dr")}</th><th class="n">${x("net")}</th></tr></thead><tbody>${hr}</tbody><tfoot><tr><td>${t("tot")}</td><td class="n in">${num(d.A)}</td><td class="n out">${num(d.B)}</td><td class="n">${num(d.A-d.B)}</td></tr></tfoot></table></div>
+ <h2>${x("ob")}</h2><div class="scroll"><table><thead><tr><th>${t("party")}</th><th>${t("kind")}</th><th class="n">${t("billed")}</th><th class="n">${t("paid")}</th><th class="n">${t("due")}</th></tr></thead><tbody>${pr}</tbody></table></div>
+ <h2>${x("stk")}</h2><div class="scroll"><table><thead><tr><th>${t("item")}</th><th>${t("unit")}</th><th class="n">${t("qty")}</th><th class="n">${t("rate")}</th><th class="n">${t("val")}</th></tr></thead><tbody>${sk}</tbody><tfoot><tr><td colspan="4">${t("tot")}</td><td class="n">${num(stockVal())}</td></tr></tfoot></table></div>
+ <div class="sig"><span>${x("pb")}</span><span>${x("au")}</span></div><p class="fn">${x("foot")}</p></div>`;
+}
+const invHtml=v=>{const p=S.parties.find(q=>q.id===v.pid)||{name:"—"};return `<div class="doc">${lhd()}<h3>${x("invt")}</h3><div class="meta"><div>${x("no")}: <b>${esc(v.no)}</b></div><div>${t("date")}: ${v.date}</div><div>${x("bt")}: <b>${esc(p.name)}</b></div></div><div class="scroll"><table><thead><tr><th>#</th><th>${t("item")}</th><th class="n">${t("qty")}</th><th class="n">${t("rate")}</th><th class="n">${t("val")}</th></tr></thead><tbody>${v.lines.map((l,i)=>`<tr><td>${num(i+1)}</td><td>${esc(l.name)}</td><td class="n">${num(l.qty)}</td><td class="n">${num(l.rate)}</td><td class="n">${num(l.qty*l.rate)}</td></tr>`).join("")}</tbody></table></div><div class="tt"><div><span>${x("su")}</span><span>${num(v.sub)}</span></div><div><span>${x("va")} (${num(v.vat)}%)</span><span>${num(v.vatAmt)}</span></div><div><span>${x("ds")}</span><span>−${num(v.disc)}</span></div><div class="g"><span>${x("gr")}</span><span>৳ ${num(v.total)}</span></div></div><div class="sig"><span>${x("pb")}</span><span>${x("rc")}</span><span>${x("au")}</span></div><p class="fn">${x("foot")}</p></div>`};
+const INVCSS='body{font:15px/1.5 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;max-width:820px;margin:20px auto;padding:0 16px;color:#14282d}.doc{border:1px solid #cfdcdf;border-radius:8px;padding:20px}.lhd{display:flex;gap:14px;align-items:center;border-bottom:3px double #0e5a6b;padding-bottom:10px;margin-bottom:12px;color:#0e5a6b}.lhd div{color:#14282d;font-size:13px}.lhd b{font-size:17px;color:#0e5a6b}h3{text-align:center;letter-spacing:.06em}.meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;border-bottom:1px solid #cfdcdf;text-align:left}th{background:#eaf1f2;font-size:13px}.n{text-align:right}.tt{margin-left:auto;max-width:300px;margin-top:10px}.tt div{display:flex;justify-content:space-between;padding:3px 0}.tt .g{font-weight:700;border-top:2px solid #14282d}.sig{display:flex;gap:12px;margin-top:44px;font-size:13px;text-align:center}.sig span{flex:1;border-top:1px solid #14282d;padding-top:4px}.fn{color:#5b7076;font-size:12px;text-align:center}.scroll{overflow-x:auto}@media(max-width:560px){.meta{grid-template-columns:1fr}.lhd{flex-direction:column;text-align:center}}';
+const invDoc=v=>`<!doctype html><html lang="${S.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(v.no)}</title><style>${INVCSS}</style></head><body>${invHtml(v)}</body></html>`;
+function invoice(){
+ const sub=sum(S.draft,l=>l.qty*l.rate);
+ const dr=S.draft.map((l,i)=>`<tr><td>${esc(l.name)}</td><td class="n">${num(l.qty)}</td><td class="n">${num(l.rate)}</td><td class="n">${num(l.qty*l.rate)}</td><td><button class="x" data-rl="${i}" aria-label="Remove">✕</button></td></tr>`).join("");
+ const io=S.items.map(i=>`<option value="${i.id}">${esc(i.name)} (${num(i.qty)} ${esc(i.unit)})</option>`).join("");
+ const cur=S.invs.find(i=>i.id===S.vi);
+ const list=[...S.invs].reverse().map(v=>`<tr><td>${esc(v.no)}</td><td>${v.date}</td><td>${esc(pn(v.pid))}</td><td class="n">${num(v.total)}</td><td><button class="btn alt" data-vi="${v.id}">${x("vw")}</button></td></tr>`).join("");
+ return `<fieldset class="noprint"><legend>${x("nw")}</legend><form id="fline"><label>${t("item")}<select name="item">${io}</select></label><label>${t("qty")}<input name="qty" type="number" min="0.01" step="0.01" required></label><label>${t("rate")}<input name="rate" type="number" min="0" step="0.01"></label><button class="btn">${x("al")}</button></form>
+ ${dr?`<div class="scroll"><table><thead><tr><th>${t("item")}</th><th class="n">${t("qty")}</th><th class="n">${t("rate")}</th><th class="n">${t("val")}</th><th></th></tr></thead><tbody>${dr}</tbody><tfoot><tr><td colspan="3">${x("su")}</td><td class="n">${num(sub)}</td><td></td></tr></tfoot></table></div>`:`<p class="empty">${x("nol")}</p>`}
+ <form id="fissue" style="margin-top:12px"><label>${x("bt")}<select name="pid">${partyOpts(S.sp)}</select></label><label>${t("date")}<input type="date" name="date" value="${today()}" required></label><label>${x("vat")}<input type="number" name="vat" min="0" step="0.01" value="${S.vat}"></label><label>${x("ds")}<input type="number" name="disc" min="0" step="0.01" value="0"></label><button class="btn">${x("is")}</button></form></fieldset>
+ ${cur?`<div class="bar noprint"><span>${x("hp")}</span>${DL?`<button class="btn alt" data-dli="1">⬇ ${x("dli")}</button>`:""}</div>${invHtml(cur)}`:""}
+ ${list?`<h2 class="noprint">${x("li")}</h2><div class="scroll noprint"><table><thead><tr><th>${x("no")}</th><th>${t("date")}</th><th>${t("party")}</th><th class="n">${t("tot")}</th><th></th></tr></thead><tbody>${list}</tbody></table></div>`:""}`;
+}
+let NP=false;
+const NX={bn:{title:"নোটিফিকেশন",none:"কোনো নোটিফিকেশন নেই",low:"কম মজুত",rec:"পাওনা",pay:"দেনা",neg:"নগদ জের শূন্যের নিচে",ok1:"ক্যাশবুকে এন্ট্রি যোগ হয়েছে",ok2:"নতুন পণ্য যোগ হয়েছে",ok3:"নতুন পক্ষ যোগ হয়েছে",ok4:"উপখতিয়ানে লেনদেন যোগ হয়েছে",ok5:"মজুত হালনাগাদ হয়েছে",del:"এন্ট্রি মুছে ফেলা হয়েছে",inv:"চালান ইস্যু হয়েছে:",dark:"ডার্ক মোড চালু",light:"লাইট মোড চালু",lang:"ভাষা: বাংলা"},en:{title:"Notifications",none:"No notifications",low:"Low stock",rec:"Receivable",pay:"Payable",neg:"Cash balance is below zero",ok1:"Cashbook entry added",ok2:"Item added",ok3:"Party added",ok4:"Sub-ledger entry added",ok5:"Stock updated",del:"Entry deleted",inv:"Invoice issued:",dark:"Dark mode on",light:"Light mode on",lang:"Language: English"}};
+const nx=k=>NX[S.lang][k];
+const OK={fcash:"ok1",fitem:"ok2",fparty:"ok3",fpl:"ok4",fmove:"ok5"};
+const isDark=()=>document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;$("toasts").appendChild(d);setTimeout(()=>d.remove(),3600)}
+function alerts(){const a=[];S.items.filter(i=>i.qty<20).forEach(i=>a.push(["⚠",nx("low")+": "+i.name+" ("+num(i.qty)+" "+i.unit+")"]));S.parties.forEach(p=>{const b=pbal(p.id);if(b>0)a.push(["৳",nx(p.kind==="cust"?"rec":"pay")+": "+p.name+" ৳ "+num(b)])});if(tot("in")-tot("out")<0)a.push(["⚠",nx("neg")]);return a}
+setTimeout(()=>{const n=alerts().length;if(n)toast("🔔 "+nx("title")+": "+num(n))},700);
 let DL=null;
 document.addEventListener("click",async e=>{
  const tb=e.target.closest("[data-tab]");if(tb){S.tab=tb.dataset.tab;render();return}
- const d=e.target.closest("[data-del]");if(d){S.cash=S.cash.filter(x=>x.id!==+d.dataset.del);save();render();return}
+ const d=e.target.closest("[data-del]");if(d){S.cash=S.cash.filter(x=>x.id!==+d.dataset.del);toast(nx("del"));save();render();return}
  if(e.target.closest("[data-clear]")){S.qf={};render();return}
- if(e.target.id==="lang"){S.lang=S.lang==="bn"?"en":"bn";save();render();return}
+ if(NP&&!e.target.closest("#np")&&!e.target.closest("#bell")){NP=false;render()}
+ if(e.target.closest("#bell")){NP=!NP;render();return}
+ if(e.target.closest("#th")){S.theme=isDark()?"light":"dark";S.msg=nx(S.theme);save();render();return}
+ if(e.target.closest("#lang")){S.lang=S.lang==="bn"?"en":"bn";S.msg=nx("lang");save();render();return}
+ const rl=e.target.closest("[data-rl]");if(rl){S.draft.splice(+rl.dataset.rl,1);render();return}
+ const vv=e.target.closest("[data-vi]");if(vv){S.vi=+vv.dataset.vi;render();return}
+ const di=e.target.closest("[data-dli]");if(di&&DL){const inv=S.invs.find(i=>i.id===S.vi);if(inv){try{await DL.save({filename:inv.no+".html",data:invDoc(inv)});S.msg=t("dlok")+": "+inv.no+".html"}catch(x2){S.msg=t("dlno")}render()}return}
  const b=e.target.closest("[data-dl]");
  if(b&&DL){const[f,data]=build(b.dataset.dl);try{await DL.save({filename:f,data});S.msg=t("dlok")+": "+f}catch(x){S.msg=t("dlno")}render()}
 });
@@ -186,6 +268,16 @@ $("q").addEventListener("input",e=>{S.s=e.target.value;const p=e.target.selectio
 document.addEventListener("submit",e=>{
  e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),id=e.target.id;
  if(id==="fq"){S.qf=f;render();return}
+ if(id==="frf"){S.rf=f;render();return}
+ if(id==="forg"){S.org=f;save();render();return}
+ if(id==="fline"){const it=S.items.find(i=>i.id===+f.item);S.draft.push({iid:it.id,name:it.name,qty:+f.qty,rate:f.rate?+f.rate:it.rate});render();return}
+ if(id==="fissue"){if(!S.draft.length){S.msg=x("nol");render();return}
+  const need={};S.draft.forEach(l=>need[l.iid]=(need[l.iid]||0)+l.qty);
+  for(const k in need){const it=S.items.find(i=>i.id===+k);if(it&&need[k]>it.qty){S.msg=x("stkerr")+it.name+` (${num(it.qty)})`;render();return}}
+  const sub=sum(S.draft,l=>l.qty*l.rate),vat=+f.vat||0,disc=+f.disc||0,vatAmt=sub*vat/100,total=sub+vatAmt-disc;
+  const v={id:++S.id,no:"INV-"+String(S.invs.length+1).padStart(4,"0"),date:f.date,pid:+f.pid,lines:S.draft,vat,disc,sub,vatAmt,total};
+  for(const k in need){const it=S.items.find(i=>i.id===+k);if(it)it.qty-=need[k]}
+  S.invs.push(v);S.pl.push({id:++S.id,pid:v.pid,date:v.date,kind:"bill",amt:total,note:v.no});S.draft=[];S.vi=v.id;S.vat=vat;toast(nx("inv")+" "+v.no);save();render();return}
  if(id==="fcash")S.cash.push({id:++S.id,date:f.date,type:f.type,head:f.head,party:+f.party,desc:f.desc,amt:+f.amt});
  else if(id==="fitem")S.items.push({id:++S.id,name:f.name,unit:f.unit,qty:0,rate:+f.rate});
  else if(id==="fparty"){const p={id:++S.id,name:f.name,kind:f.kind};S.parties.push(p);S.sp=p.id}
@@ -196,7 +288,7 @@ document.addEventListener("submit",e=>{
   if(f.mt==="out"&&q>it.qty){S.msg=t("err")+` (${num(it.qty)} ${it.unit})`;render();return}
   if(f.mt==="in"){it.rate=r;it.qty+=q}else it.qty-=q;
   if(f.post)S.cash.push({id:++S.id,date:today(),type:f.mt==="in"?"out":"in",head:f.mt==="in"?"buy":"sale",party:0,desc:`${it.name} × ${q}`,amt:q*r})}
- save();render();
+ if(OK[id])toast(nx(OK[id]));save();render();
 });
 render();
 (async()=>{try{if(window.claude&&claude.use){DL=await claude.use("downloads");if(DL)render()}}catch(e){DL=null}})();
